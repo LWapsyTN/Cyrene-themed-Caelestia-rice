@@ -10,6 +10,8 @@ The editable local override is `~/.config/quickshell/caelestia` (the packaged co
 - Dashboard tile holder fill: `#301F2C` (deep plum).
 - Tile holder's own outline: `#301F2C` (blends into the fill).
 - Outer frame around the dashboard content and tabs: `#D6AFC4` (soft rose pink).
+- Tile holder fill and inner outline: `#301F2C` (deep plum).
+- Global Caelestia screen-edge surface: `#301F2C`, matching the tile-holder outline.
   - Border width uses `Config.border.thickness`.
 - Reload the shell from the desktop with `caelestia shell -r`.
 - A prior direct `border` assignment on `ClipRect` prevented the shell from loading. The current config uses transparent `Rectangle` overlays for the outlines.
@@ -87,3 +89,26 @@ The SDDM greeter uses the Caelestia locklike theme with the animated GIF in `ass
 - The previous working greeter is backed up under `snapshots/pre-minimal-greeter-20261230/`.
 
 Preview with `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/caelestia`. Theme package updates can overwrite the QML edits; reinstall the local copy afterward. Running the Caelestia theme sync script also replaces the animated background with the desktop wallpaper, so reapply the GIF after syncing.
+
+
+## Sidebar notification accents
+
+Normal notification icon circles and app badges use the soft rose `#D6AFC4`, with dark plum `#301F2C` foregrounds for readable contrast. The QML override is `~/.config/quickshell/caelestia/modules/sidebar/NotifGroup.qml`; its small source patch is `config/quickshell/caelestia/modules/sidebar/notification-rose-accents.patch`. The previous package file is saved under `snapshots/pre-sidebar-rose-accents-20261230/`.
+
+
+## Plum and rose shell palette
+
+The shell keeps the soft rose `#D6AFC4` screen edge and dashboard frame. Panel surfaces are opaque deep plum, with rose `#D6AFC4`, petal pink `#F1B3E6`, and vivid pink `#FF8FF6` accents for readable contrast. The custom M3 role overrides are in `config/caelestia/scheme-colors.json`; `smartScheme` is disabled in the mergeable settings snippet so wallpaper changes do not replace the palette.
+
+
+## App drawer contrast
+
+The application drawer has its own deep-plum surface (`m3surfaceContainerLow`) behind its pale text and rose details, while the shell edge stays soft pink. The override is `config/quickshell/caelestia/modules/launcher/Content.qml`; original package QML is saved under `snapshots/pre-plum-app-drawer-20261230/`.
+
+
+The bar power icon uses deep berry `#632461` against the rose edge for contrast. The override is `config/quickshell/caelestia/modules/bar/components/Power.qml`; the original is in `snapshots/pre-berry-power-accent-20261230/`.
+
+
+## Potential final shell snapshot
+
+A full restore point of the current plum-and-rose desktop styling is saved under `snapshots/potential-final-before-more-panels-20261230/`. It captures the current dashboard, shell edge, app drawer, notification accent, bar accents, and active Caelestia palette/settings before styling additional panels.

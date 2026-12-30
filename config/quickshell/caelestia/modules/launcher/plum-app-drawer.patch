@@ -1,0 +1,16 @@
+--- a/modules/launcher/Content.qml
++++ b/modules/launcher/Content.qml
+@@ -18,6 +18,13 @@
+ 
+     readonly property int padding: Tokens.padding.large
+     readonly property int rounding: Tokens.rounding.extraLarge
++
++    Rectangle {
++        anchors.fill: parent
++        z: -1
++        radius: root.rounding
++        color: Colours.palette.m3surfaceContainerLow
++    }
+ 
+     implicitWidth: listWrapper.width + padding * 2
+     implicitHeight: search.height + listWrapper.height + padding + search.anchors.bottomMargin

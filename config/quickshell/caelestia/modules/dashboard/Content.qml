@@ -214,7 +214,7 @@ Item {
         radius: Tokens.rounding.large
         color: "transparent"
         border.width: Config.border.thickness
-        border.color: "#D6AFC4"
+        border.color: "#301F2C"
     }
 
     Behavior on implicitWidth {

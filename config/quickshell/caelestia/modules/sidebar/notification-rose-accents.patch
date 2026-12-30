@@ -1,0 +1,45 @@
+--- a/modules/sidebar/NotifGroup.qml
++++ b/modules/sidebar/NotifGroup.qml
+@@ -102,7 +102,7 @@
+                 ColouredIcon {
+                     implicitSize: Math.round(TokenConfig.sizes.notifs.image * 0.6)
+                     source: Quickshell.iconPath(root.appIcon)
+-                    colour: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
++                    colour: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : "#301F2C"
+                     layer.enabled: root.appIcon.endsWith("symbolic")
+                 }
+             }
+@@ -112,14 +112,14 @@
+ 
+                 MaterialIcon {
+                     text: Icons.getNotifIcon(root.activeNotifs[0]?.summary, root.urgency)
+-                    color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
++                    color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : "#301F2C"
+                     fontStyle: Tokens.font.icon.medium
+                 }
+             }
+ 
+             ClipRect {
+                 anchors.fill: parent
+-                color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHigh, 3) : Colours.palette.m3secondaryContainer
++                color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.urgency === NotificationUrgency.Low ? Colours.layer(Colours.palette.m3surfaceContainerHigh, 3) : "#D6AFC4"
+                 radius: Tokens.rounding.full
+ 
+                 Loader {
+@@ -140,14 +140,14 @@
+                     implicitWidth: Tokens.sizes.notifs.badge
+                     implicitHeight: Tokens.sizes.notifs.badge
+ 
+-                    color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.urgency === NotificationUrgency.Low ? Colours.palette.m3surfaceContainerHigh : Colours.palette.m3secondaryContainer
++                    color: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3error : root.urgency === NotificationUrgency.Low ? Colours.palette.m3surfaceContainerHigh : "#D6AFC4"
+                     radius: Tokens.rounding.full
+ 
+                     ColouredIcon {
+                         anchors.centerIn: parent
+                         implicitSize: Math.round(Tokens.sizes.notifs.badge * 0.6)
+                         source: Quickshell.iconPath(root.appIcon)
+-                        colour: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : Colours.palette.m3onSecondaryContainer
++                        colour: root.urgency === NotificationUrgency.Critical ? Colours.palette.m3onError : root.urgency === NotificationUrgency.Low ? Colours.palette.m3onSurface : "#301F2C"
+                         layer.enabled: root.appIcon.endsWith("symbolic")
+                     }
+                 }
