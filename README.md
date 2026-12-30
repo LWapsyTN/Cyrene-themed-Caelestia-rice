@@ -60,3 +60,17 @@ Applied on 2026-12-30 in `modules/dashboard/Content.qml`: outer frame `#D6AFC4`,
 The `config/` directory contains the current dashboard override files and a minimal font settings snippet. The dashboard image assets live in `assets/dashboard-images/`; the repository copy uses `Paths.data` so it does not hard-code this machine's home directory. The image files were selected from the top level of Downloads only.
 
 To install on this machine, copy the six PNGs into `~/.local/share/caelestia/dashboard-images/`, then copy the three QML files from `config/quickshell/caelestia/` to the matching paths under `~/.config/quickshell/caelestia/`. Merge `config/caelestia/shell.json`'s `appearance.font` values into the existing `~/.config/caelestia/shell.json` instead of replacing the whole file. Restart with `caelestia shell -r`.
+
+## Login greeter
+
+The login manager is now configured for SDDM with the community Caelestia `locklike` theme package (`caelestia-sddm-locklike-git`). The theme's background uses QML `AnimatedImage`; `assets/greeter/bganimated.gif` is installed at `/usr/share/sddm/themes/caelestia/assets/background` so the GIF loops on the login screen. The theme's sync script copies the desktop wallpaper into that same slot, so reapply the GIF after any later SDDM theme sync.
+
+Saved config copies:
+
+- `config/sddm/caelestia.conf`
+- `config/caelestia/templates/sddm-theme.conf`
+- `assets/greeter/bganimated.gif`
+
+`greetd` is disabled and `sddm` is enabled for the next boot. The currently running greetd session remains active until reboot. The previous greetd config is saved under `snapshots/pre-sddm-assessment-20261230/`.
+
+To roll back from a TTY, run `sudo systemctl disable sddm.service` and `sudo systemctl enable greetd.service`, then reboot. The SDDM theme itself is from [Caelestia SDDM](https://github.com/ItsABigIgloo/caelestia-sddm); its AUR build is a third-party package.
