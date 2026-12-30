@@ -25,6 +25,7 @@ Rectangle {
             asynchronous: true
             cache: true
             smooth: true
+            mipmap: true
         }
     }
 

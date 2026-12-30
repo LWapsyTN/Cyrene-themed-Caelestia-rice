@@ -1,0 +1,63 @@
+{
+  "appearance": {
+    "font": {
+      "body": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "clock": "Cormorant Garamond",
+      "headline": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "label": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "scale": 1.1,
+      "title": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "workspaces": "Cormorant Garamond"
+    },
+    "transparency": {
+      "enabled": false
+    }
+  },
+  "services": {
+    "smartScheme": false
+  }
+}

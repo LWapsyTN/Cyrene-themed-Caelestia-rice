@@ -39,6 +39,8 @@ Mapping in `modules/dashboard/Dash.qml`:
 
 Images are zoomed to crop out black edges. The image opacity is set to 65% in `components/StyledRect.qml`; Media and Calendar have extra zoom.
 
+The six images were AI-enhanced with Real-ESRGAN's anime model, then downsampled to 1472×1472 with their original transparency retained. Original and pre-AI interpolated copies are in dated folders under `~/.local/share/caelestia/theme-switcher/backups/`.
+
 ## Typography
 
 The conversation tried Cormorant Garamond for the system display font after considering fonts that evoke Cyrene from Honkai: Star Rail. The user wanted a heavier and larger appearance. Confirm the active font settings from the current Caelestia/system config before making further changes.
@@ -138,3 +140,8 @@ The corner artwork is rendered up to 460 px wide to retain detail at desktop sca
 
 
 The current lower-right artwork version and palette are snapshotted in `snapshots/current-edge-art-20261230/`.
+
+
+## Theme switcher app and CLI
+
+Install the local switcher with `tools/theme-switcher/install.sh`. It installs a desktop app named **Caelestia Theme Switcher** and the `caelestia-theme` CLI. The profiles are **Cyrene rice** and **Stock Caelestia**. Use `caelestia-theme status`, `caelestia-theme switch stock`, or `caelestia-theme switch cyrene`. Each switch backs up the active user QML, shell settings, and palette before applying a profile and reloading Quickshell. The switcher manages the desktop shell; the SDDM login greeter is left as-is.

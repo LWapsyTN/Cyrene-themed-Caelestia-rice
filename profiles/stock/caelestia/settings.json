@@ -1,0 +1,11 @@
+{
+  "appearance": {
+    "font": null,
+    "transparency": {
+      "enabled": true
+    }
+  },
+  "services": {
+    "smartScheme": true
+  }
+}

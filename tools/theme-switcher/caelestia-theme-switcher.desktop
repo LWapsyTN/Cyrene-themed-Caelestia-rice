@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Caelestia Theme Switcher
+Comment=Switch between Cyrene and stock Caelestia appearances
+Exec=caelestia-theme gui
+TryExec=caelestia-theme
+Icon=preferences-desktop-theme
+Terminal=false
+Categories=Settings;DesktopSettings;
