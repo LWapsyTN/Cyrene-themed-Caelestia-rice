@@ -20,16 +20,18 @@ Installation is user-level. On first install, the switcher backs up the current 
 
 ## Use the theme switcher
 
-The GUI has **Themes**, **Customize**, and **Import / Export** pages. **Try Cyrene** applies the rice and **Restore my original setup** restores the first-install backup. Restore also backs up the state being replaced.
+The GUI has **Themes**, **Customize**, and **Import / Export** pages. **Try** temporarily previews Cyrene and restores the previous setup at the next login; **End preview now** restores it immediately. **Apply** keeps Cyrene active until you switch or restore. **Restore my original setup** returns the first-install backup. Each change saves a backup first.
 
 ```sh
 caelestia-theme status
 caelestia-theme switch cyrene
 caelestia-theme switch stock
+caelestia-theme try
+caelestia-theme restore-preview
 caelestia-theme restore
 ```
 
-`stock` selects the packaged Caelestia QML and stock settings. `restore` returns the user's original setup captured during installation. Theme changes clear Caelestia's multimedia image cache and restart Quickshell.
+`try` starts a temporary Cyrene preview, automatically restored at next login; `restore-preview` ends it immediately. `switch cyrene` applies Cyrene persistently, while `stock` selects the packaged Caelestia QML and stock settings. `restore` returns the user's original setup captured during installation. Theme changes clear Caelestia's multimedia image cache and restart Quickshell.
 
 ### Customize and share
 

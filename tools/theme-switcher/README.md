@@ -15,13 +15,15 @@ caelestia-theme status
 caelestia-theme list
 caelestia-theme switch stock
 caelestia-theme switch cyrene
+caelestia-theme try
+caelestia-theme restore-preview
 caelestia-theme gui
 caelestia-theme restore
 ```
 
 The GUI is also installed as **Caelestia Theme Switcher** in the desktop app launcher. Each switch creates a timestamped backup before touching user configuration. Stock restores the packaged Caelestia QML directories, default font/transparency settings, and the saved stock palette while preserving unrelated shell preferences. The Cyrene profile contains the current custom QML, palette, dashboard images, and edge artwork. Switching affects the Caelestia desktop shell only; the SDDM login greeter remains as configured.
 
-On first install, the switcher saves the user's existing managed QML, shell settings, palette, dashboard images, and edge artwork as an original restore point. **Try Cyrene** applies the rice with a normal pre-change backup. **Restore my original setup** restores the first-install snapshot and also saves the current state before doing so. CLI equivalent: `caelestia-theme restore`.
+On first install, the switcher saves the user's existing managed QML, shell settings, palette, dashboard images, and edge artwork as an original restore point. **Try** previews Cyrene until the next login, when a user systemd service restores the setup that was active before the preview. **End preview now** restores it immediately. **Apply** keeps Cyrene active across logins. CLI equivalents: `caelestia-theme try`, `caelestia-theme restore-preview`, and `caelestia-theme switch cyrene`. **Restore my original setup** restores the first-install snapshot and also saves the current state before doing so. CLI: `caelestia-theme restore`.
 
 ## Customize and share
 

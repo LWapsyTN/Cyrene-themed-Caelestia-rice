@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore the previous Caelestia setup after a temporary Cyrene preview
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/caelestia-theme restore-preview
+
+[Install]
+WantedBy=graphical-session.target

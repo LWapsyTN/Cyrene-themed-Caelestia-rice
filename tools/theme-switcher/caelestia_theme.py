@@ -28,6 +28,7 @@ THEME_BUNDLE_VERSION = 1
 THEME_IMAGE_FILES = tuple(f"dashboard-images/image-{number}.png" for number in range(2, 8)) + ("ui/edge-artwork.png",)
 THEME_PALETTE_KEYS = ("primary", "secondary", "tertiary", "background", "surface", "onSurface")
 MAX_THEME_BUNDLE_SIZE = 200 * 1024 * 1024
+PREVIEW_SERVICE_NAME = "caelestia-theme-preview-restore.service"
 
 
 def xdg_path(env_name: str, fallback: Path) -> Path:
@@ -48,6 +49,7 @@ SWITCHER_DATA = CAELESTIA_DATA / "theme-switcher"
 PROFILES_DIR = SWITCHER_DATA / "profiles"
 BACKUPS_DIR = SWITCHER_DATA / "backups"
 CURRENT_FILE = CAELESTIA_STATE / "theme-switcher/current.json"
+PREVIEW_FILE = CAELESTIA_STATE / "theme-switcher/preview.json"
 LOCK_FILE = CAELESTIA_STATE / "theme-switcher/lock"
 SHELL_JSON = CAELESTIA_CONFIG / "shell.json"
 SCHEME_JSON = CAELESTIA_STATE / "scheme.json"
@@ -168,7 +170,7 @@ def backup_current_state(label: str = "switch") -> Path:
         if present:
             copy_path(path, backup / "quickshell" / key)
 
-    for key, path in (("shell.json", SHELL_JSON), ("scheme.json", SCHEME_JSON), ("current.json", CURRENT_FILE)):
+    for key, path in (("shell.json", SHELL_JSON), ("scheme.json", SCHEME_JSON), ("current.json", CURRENT_FILE), ("preview.json", PREVIEW_FILE)):
         present = path.is_file()
         manifest["files"][key] = present
         if present:
@@ -195,6 +197,7 @@ def restore_backup(backup: Path) -> None:
         "shell.json": SHELL_JSON,
         "scheme.json": SCHEME_JSON,
         "current.json": CURRENT_FILE,
+        "preview.json": PREVIEW_FILE,
     }
     for key, destination in file_targets.items():
         remove_path(destination)
@@ -348,9 +351,7 @@ def reload_shell() -> bool:
             stream.close()
 
 
-def original_setup_backup() -> Path | None:
-    state = read_json(CURRENT_FILE, required=False)
-    raw_path = state.get("original_backup")
+def valid_backup_path(raw_path: Any) -> Path | None:
     if not isinstance(raw_path, str) or not raw_path:
         return None
     try:
@@ -361,6 +362,32 @@ def original_setup_backup() -> Path | None:
     except (OSError, ValueError):
         return None
     return backup if (backup / "manifest.json").is_file() else None
+
+
+def original_setup_backup() -> Path | None:
+    return valid_backup_path(read_json(CURRENT_FILE, required=False).get("original_backup"))
+
+
+def temporary_preview_backup() -> Path | None:
+    return valid_backup_path(read_json(PREVIEW_FILE, required=False).get("backup"))
+
+
+def restore_temporary_preview() -> str:
+    preview_backup = temporary_preview_backup()
+    if preview_backup is None:
+        return "No temporary Cyrene preview is active."
+    safety_backup = backup_current_state("before-preview-restore")
+    try:
+        restore_backup(preview_backup)
+    except Exception as exc:
+        try:
+            restore_backup(safety_backup)
+        except Exception as restore_exc:
+            raise SwitcherError(f"Preview restore failed ({exc}); safety restore also failed ({restore_exc}). Backup: {safety_backup}") from exc
+        raise SwitcherError(f"Could not end the preview. Current state was restored from {safety_backup}: {exc}") from exc
+    if reload_shell():
+        return f"Ended the temporary preview. Restored the previous setup; safety backup: {safety_backup}."
+    return f"Ended the temporary preview and restored the previous setup; safety backup: {safety_backup}. Reload Caelestia to apply it."
 
 
 def restore_original_setup() -> str:
@@ -375,6 +402,7 @@ def restore_original_setup() -> str:
         if detected not in PROFILE_NAMES:
             detected = detect_initial_profile()
         write_current("original", original_backup=baseline, original_profile=detected)
+        remove_path(PREVIEW_FILE)
     except Exception as exc:
         try:
             restore_backup(safety_backup)
@@ -386,7 +414,7 @@ def restore_original_setup() -> str:
     return f"Restored your original setup. Current state was backed up at {safety_backup}. Reload Caelestia to apply it."
 
 
-def apply_profile(name: str, *, reload: bool = True) -> tuple[str, Path | None]:
+def apply_profile(name: str, *, reload: bool = True, preview: bool = False) -> tuple[str, Path | None]:
     if name not in PROFILE_NAMES:
         raise SwitcherError(f"Choose one of: {', '.join(PROFILE_NAMES)}")
     target_profile = profile_dir(name)
@@ -401,6 +429,12 @@ def apply_profile(name: str, *, reload: bool = True) -> tuple[str, Path | None]:
 
     existing = current_profile()
     if existing == name:
+        if name == "cyrene" and not preview and temporary_preview_backup() is not None:
+            backup = backup_current_state("before-keep-preview")
+            remove_path(PREVIEW_FILE)
+            return "Kept Cyrene as the active theme. It will no longer auto-restore at next login.", backup
+        if name == "cyrene" and preview and temporary_preview_backup() is not None:
+            return "The temporary Cyrene preview is already active.", None
         return f"Already using {PROFILE_TITLES[name]}.", None
 
     backup = backup_current_state(f"before-{name}")
@@ -421,6 +455,10 @@ def apply_profile(name: str, *, reload: bool = True) -> tuple[str, Path | None]:
         if name == "cyrene":
             install_profile_data(name)
         write_current(name)
+        if preview and name == "cyrene":
+            atomic_json(PREVIEW_FILE, {"backup": str(backup), "created": datetime.now().astimezone().isoformat(timespec="seconds")})
+        else:
+            remove_path(PREVIEW_FILE)
     except Exception as exc:
         try:
             restore_backup(backup)
@@ -429,7 +467,7 @@ def apply_profile(name: str, *, reload: bool = True) -> tuple[str, Path | None]:
         raise SwitcherError(f"Switch failed and was rolled back: {exc}. Backup: {backup}") from exc
 
     reloaded = reload_shell() if reload else False
-    message = f"Switched to {PROFILE_TITLES[name]}."
+    message = f"Temporary preview of {PROFILE_TITLES[name]} is active; it will restore the previous setup at next login." if preview else f"Switched to {PROFILE_TITLES[name]}."
     if reload and not reloaded:
         message += " Files are updated; reload with `caelestia shell -k` followed by `qs -c caelestia -n -d`."
     return message, backup
@@ -521,6 +559,7 @@ def install_app(source: Path) -> str:
     source_script = source / "tools/theme-switcher/caelestia_theme.py"
     if not source_script.is_file():
         raise SwitcherError(f"CLI source is missing: {source_script}")
+    install_preview_restore_service(source)
     original_backup = original_setup_backup()
     if original_backup is None:
         original_backup = backup_current_state("original-setup")
@@ -593,6 +632,22 @@ def install_app(source: Path) -> str:
     return f"Installed CLI at {installed_script} and GUI app at {desktop}. {state_note}.{update_note}{active_note}"
 
 
+def install_preview_restore_service(source: Path) -> Path:
+    unit_source = source / "tools/theme-switcher" / PREVIEW_SERVICE_NAME
+    if not unit_source.is_file():
+        raise SwitcherError(f"Temporary preview restore unit is missing: {unit_source}")
+    unit_directory = CONFIG_HOME / "systemd/user"
+    unit_directory.mkdir(parents=True, exist_ok=True)
+    unit_path = unit_directory / PREVIEW_SERVICE_NAME
+    shutil.copy2(unit_source, unit_path)
+    try:
+        subprocess.run(["systemctl", "--user", "daemon-reload"], check=True, timeout=20, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+        subprocess.run(["systemctl", "--user", "enable", PREVIEW_SERVICE_NAME], check=True, timeout=20, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+    except (OSError, subprocess.SubprocessError) as exc:
+        raise SwitcherError(f"Could not enable automatic preview restore at next login: {exc}") from exc
+    return unit_path
+
+
 def cli_status() -> int:
     current = current_profile()
     if current:
@@ -601,6 +656,8 @@ def cli_status() -> int:
         print("Theme switcher is not initialized. Run `caelestia-theme install` from the rice project.")
         return 1
     print("Available profiles: cyrene, stock")
+    if temporary_preview_backup():
+        print("Temporary Cyrene preview: active; restores at next login")
     print(f"Original setup restore point: {'available' if original_setup_backup() else 'missing'}")
     print("Scope: Caelestia desktop shell; SDDM greeter is unchanged.")
     return 0
@@ -871,6 +928,7 @@ def run_gui() -> int:
             self.status_label = None
             self.buttons = {}
             self.restore_button = None
+            self.end_preview_button = None
             self.color_entries = {}
             self.opacity_inputs = {}
             self.font_entry = None
@@ -926,7 +984,7 @@ def run_gui() -> int:
             page.set_margin_bottom(12)
             page.set_margin_start(8)
             page.set_margin_end(8)
-            intro = Gtk.Label(label="Try a different Caelestia look. Your original setup is saved automatically and can be restored at any time.")
+            intro = Gtk.Label(label="Try previews Cyrene for the rest of this login; your previous setup returns at the next login. Apply keeps Cyrene active until you switch or restore.")
             intro.set_xalign(0)
             intro.set_wrap(True)
             page.append(intro)
@@ -946,12 +1004,30 @@ def run_gui() -> int:
                 details.append(title)
                 details.append(desc)
                 card.append(details)
-                button = Gtk.Button(label="Use")
-                button.set_valign(Gtk.Align.CENTER)
-                button.connect("clicked", self.on_select, name)
-                self.buttons[name] = button
-                card.append(button)
+                actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+                actions.set_valign(Gtk.Align.CENTER)
+                if name == "cyrene":
+                    try_button = Gtk.Button(label="Try")
+                    try_button.connect("clicked", self.on_try_cyrene)
+                    self.buttons["cyrene-try"] = try_button
+                    actions.append(try_button)
+                    apply_button = Gtk.Button(label="Apply")
+                    apply_button.add_css_class("suggested-action")
+                    apply_button.connect("clicked", self.on_apply_cyrene)
+                    self.buttons["cyrene-apply"] = apply_button
+                    actions.append(apply_button)
+                else:
+                    button = Gtk.Button(label="Use Stock")
+                    button.connect("clicked", self.on_select, name)
+                    self.buttons[name] = button
+                    actions.append(button)
+                card.append(actions)
                 page.append(card)
+            end_preview = Gtk.Button(label="End preview now")
+            end_preview.set_halign(Gtk.Align.START)
+            end_preview.connect("clicked", self.on_end_preview)
+            self.end_preview_button = end_preview
+            page.append(end_preview)
             restore = Gtk.Button(label="Restore my original setup")
             restore.set_halign(Gtk.Align.START)
             restore.connect("clicked", self.on_restore_original)
@@ -1198,13 +1274,22 @@ def run_gui() -> int:
 
         def update_state(self, show_current: bool = False) -> None:
             active = current_profile()
+            preview_active = temporary_preview_backup() is not None
             if show_current and self.status_label:
-                self.status_label.set_text(f"Current theme: {PROFILE_TITLES.get(active, active or 'unknown')}")
-            for name, button in self.buttons.items():
-                is_current = name == active
-                label = "Current" if is_current else ("Try Cyrene" if name == "cyrene" else "Use Stock")
-                button.set_label(label)
-                button.set_sensitive(not is_current)
+                suffix = " · temporary preview, restores at next login" if preview_active else ""
+                self.status_label.set_text(f"Current theme: {PROFILE_TITLES.get(active, active or 'unknown')}{suffix}")
+            for action, button in self.buttons.items():
+                if action == "cyrene-try":
+                    button.set_label("Preview active" if preview_active else "Try")
+                    button.set_sensitive(active != "cyrene")
+                elif action == "cyrene-apply":
+                    button.set_label("Apply permanently" if preview_active else ("Applied" if active == "cyrene" else "Apply"))
+                    button.set_sensitive(active != "cyrene" or preview_active)
+                else:
+                    button.set_label("Current" if active == "stock" else "Use Stock")
+                    button.set_sensitive(active != "stock")
+            if self.end_preview_button:
+                self.end_preview_button.set_sensitive(preview_active)
             if self.restore_button:
                 self.restore_button.set_sensitive(original_setup_backup() is not None and active != "original")
 
@@ -1223,17 +1308,42 @@ def run_gui() -> int:
                 self.set_status(str(exc))
             self.update_state()
 
+        def on_try_cyrene(self, _button) -> None:
+            try:
+                message, _backup = apply_profile("cyrene", preview=True)
+                self.set_status(message)
+            except Exception as exc:
+                self.set_status(str(exc))
+            self.update_state()
+
+        def on_apply_cyrene(self, _button) -> None:
+            try:
+                message, _backup = apply_profile("cyrene")
+                self.set_status(message)
+            except Exception as exc:
+                self.set_status(str(exc))
+            self.update_state()
+
+        def on_end_preview(self, _button) -> None:
+            try:
+                self.set_status(restore_temporary_preview())
+            except Exception as exc:
+                self.set_status(str(exc))
+            self.update_state()
+
     app = ThemeApplication()
     return app.run(sys.argv[:1])
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="caelestia-theme", description="Switch Caelestia between Cyrene rice and stock settings.")
-    parser.add_argument("--version", action="version", version="caelestia-theme 1.2")
+    parser.add_argument("--version", action="version", version="caelestia-theme 1.3")
     commands = parser.add_subparsers(dest="command", required=True)
 
     commands.add_parser("status", help="show the active profile")
     commands.add_parser("list", help="list available profiles")
     commands.add_parser("restore", help="restore the setup saved on first install")
+    commands.add_parser("try", help="temporarily preview Cyrene until next login")
+    commands.add_parser("restore-preview", help="end the temporary Cyrene preview now")
     switch = commands.add_parser("switch", aliases=["use"], help="switch between cyrene and stock")
     switch.add_argument("profile", choices=PROFILE_NAMES)
     switch.add_argument("--no-reload", action="store_true", help="write profile files without reloading Quickshell")
@@ -1262,6 +1372,21 @@ def main(argv: list[str] | None = None) -> int:
                 fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
                 print(restore_original_setup())
             return 0
+        if args.command == "try":
+            LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+            with LOCK_FILE.open("a+") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                message, backup = apply_profile("cyrene", preview=True)
+            if backup:
+                message += f" Backup saved at {backup}."
+            print(message)
+            return 0
+        if args.command == "restore-preview":
+            LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
+            with LOCK_FILE.open("a+") as lock:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX)
+                print(restore_temporary_preview())
+            return 0
         if args.command in ("switch", "use"):
             LOCK_FILE.parent.mkdir(parents=True, exist_ok=True)
             with LOCK_FILE.open("a+") as lock:
@@ -1281,7 +1406,7 @@ def main(argv: list[str] | None = None) -> int:
             return run_gui()
         if args.command == "install":
             print(install_app(args.source))
-            print("Run `caelestia-theme status`, `caelestia-theme switch stock`, `caelestia-theme restore`, or `caelestia-theme gui`.")
+            print("Run `caelestia-theme try`, `caelestia-theme restore-preview`, `caelestia-theme switch cyrene`, `caelestia-theme switch stock`, `caelestia-theme restore`, or `caelestia-theme gui`.")
             return 0
     except (SwitcherError, OSError) as exc:
         print(f"caelestia-theme: {exc}", file=sys.stderr)
