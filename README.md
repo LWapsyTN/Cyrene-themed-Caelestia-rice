@@ -74,3 +74,8 @@ Saved config copies:
 `greetd` is disabled and `sddm` is enabled for the next boot. The currently running greetd session remains active until reboot. The previous greetd config is saved under `snapshots/pre-sddm-assessment-20261230/`.
 
 To roll back from a TTY, run `sudo systemctl disable sddm.service` and `sudo systemctl enable greetd.service`, then reboot. The SDDM theme itself is from [Caelestia SDDM](https://github.com/ItsABigIgloo/caelestia-sddm); its AUR build is a third-party package.
+
+
+Password screen background blur
+
+The SDDM theme's full-screen wallpaper blur is reduced to `0.15` while password entry is active, so the background remains visible. The packaged theme file is `/usr/share/sddm/themes/caelestia/Main.qml`; the local modified copy is `config/sddm/Main.qml`, and `config/sddm/reduce-password-background-blur.patch` records the one-line change. The original file is backed up under `snapshots/pre-password-blur-20261230/`. Reinstall the local copy after a theme package update if the change is overwritten.
