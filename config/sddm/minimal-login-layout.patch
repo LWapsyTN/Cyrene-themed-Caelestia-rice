@@ -1,0 +1,324 @@
+--- /home/lwapsy/Projects/caelestia-rice/snapshots/pre-minimal-greeter-20261230/Main.qml	2026-12-30 15:05:22.210682281 +0100
++++ /home/lwapsy/Projects/caelestia-rice/config/sddm/Main.qml	2026-12-30 15:05:22.228142591 +0100
+@@ -185,8 +185,6 @@
+         id: mainCard
+ 
+         property date currentTime: new Date()
+-        property string day: Qt.formatDateTime(currentTime, "dddd").toUpperCase()
+-        property string date: Qt.formatDateTime(currentTime, "d MMM").toUpperCase()
+ 
+         Timer {
+             interval: 60000
+@@ -195,12 +193,12 @@
+             onTriggered: mainCard.currentTime = new Date()
+         }
+ 
+-        width: 1350
+-        height: 750
++        width: 620
++        height: 690
+         scale: root.firstInput ? 0.5 : 1
+         opacity: root.firstInput ? 0 : 1
+         anchors.centerIn: parent
+-        radius: 70
++        radius: 54
+         color: "transparent"
+ 
+         BlurWrapper {
+@@ -218,259 +216,47 @@
+         MainClock {
+             anchors.horizontalCenter: mainCard.horizontalCenter
+             anchors.top: mainCard.top
+-            anchors.topMargin: 170
++            anchors.topMargin: 32
++            width: mainCard.width
++            height: 200
+             firstInput: root.firstInput
+             mainCardComponentsOpacity: root.mainCardComponentsOpacity
+             ap: root.ap
+         }
+ 
+-        FontLoader {
+-            id: googleSansFlex
+-
+-            source: "assets/google-sans-flex/GoogleSansFlex.ttf"
+-        }
+-
+-        Text {
++        Avatar {
++            id: loginAvatar
++            avatarShape: root.avatarShape
++            width: 250
++            height: 250
+             anchors.horizontalCenter: mainCard.horizontalCenter
+             anchors.top: mainCard.top
+-            anchors.topMargin: 270
+-            anchors.bottom: parent.bottom
+-            color: config.text
+-            text: mainCard.day + " • " + mainCard.date
+-            font.pixelSize: 20
+-            font.family: googleSansFlex.name
+-            font.weight: Font.Bold
+-        }
+-
+-        RowLayout {
+-            anchors.fill: parent
+-            anchors.margins: 15
+-            spacing: 40
+-
+-            ColumnLayout {
+-                spacing: 13
+-                Layout.alignment: Qt.AlignLeft
+-
+-                Rectangle {
+-                    id: topLeftRect
+-
+-                    width: 390
+-                    height: 220
+-                    color: config.subComponents
+-                    radius: root.midRadius
+-                    opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+-                    clip: true
+-
+-                    WelcomeText {
+-                        id: greeting
+-
+-                        anchors.centerIn: parent
+-                        username: userPicker.currentText
+-                    }
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing.type: Easing.OutBack
+-                        }
+-                    }
+-                }
+-
+-                Rectangle {
+-                    id: middleLeftRect
+-
+-                    width: 390
+-                    Layout.fillHeight: true
+-                    color: config.subComponents
+-                    radius: mainCard.radius / 4
+-                    opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+-                    clip: true
+-
+-                    CaelestiaFetch {
+-                        firstInput: root.firstInput
+-                        currentUser: userPicker.currentText
+-                        currentSession: sessionPickerBtn.currentText
+-                        rectHeight: middleLeftRect.height
+-                    }
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing.type: Easing.OutBack
+-                        }
+-                    }
+-                }
+-
+-                Rectangle {
+-                    id: bottomLeftRect
+-
+-                    width: 390
+-                    height: 190
+-                    color: "transparent"
+-                    bottomLeftRadius: mainCard.radius / 1.9
+-                    radius: root.midRadius / 1.7
+-                    opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+-
+-                    SystemButtons {
+-                        anchors.horizontalCenter: parent.horizontalCenter
+-                        rectHeight: bottomLeftRect.height
+-                        rectWidth: bottomLeftRect.height - 1
+-                        rectRadius: bottomLeftRect.radius
+-                        rectBigRadius: mainCard.radius / 1.9
+-                    }
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing.type: Easing.OutBack
+-                        }
+-                    }
+-                }
+-            }
+-
+-            ColumnLayout {
+-                Layout.alignment: Qt.AlignHCenter
+-                Layout.fillWidth: true
+-                spacing: 0
+-
+-                Rectangle {
+-                    Layout.alignment: Qt.AlignHCenter
+-                    color: "transparent"
+-                    width: 300
+-                    height: 140
+-                }
+-
+-                Item {
+-                    height: 45
+-                }
+-
+-                Avatar {
+-                    avatarShape: root.avatarShape
+-                    Layout.alignment: Qt.AlignHCenter
+-                    Layout.preferredWidth: root.avatarShape === "circle" ? 260 : 330
+-                    Layout.preferredHeight: root.avatarShape === "circle" ? 260 : 300
+-                    Layout.leftMargin: root.avatarShape === "circle" ? 0 : 34
+-                    Layout.topMargin: root.avatarShape === "circle" ? 20 : 0
+-                    Layout.bottomMargin: root.avatarShape === "circle" ? 20 : 0
+-                    opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing.type: Easing.OutBack
+-                        }
+-                    }
+-                }
+-
+-                PasswordInput {
+-                    id: inputRect
+-
+-                    Layout.alignment: Qt.AlignHCenter
+-                    mainCardComponentsOpacity: root.mainCardComponentsOpacity
+-                    firstInput: root.firstInput
+-                    isLoading: root.loading
+-                    buffer: root.buffer
+-                    currentUser: userPicker.currentText
+-                    currentSession: root.sessionIndex
+-                }
+-
+-                Text {
+-                    Layout.margins: 10
+-                    Layout.alignment: Qt.AlignHCenter
+-                    text: "Caps Lock is activated!"
+-                    font.pointSize: 8
+-                    font.family: "Roboto"
+-                    color: config.text
+-                    opacity: 0 // Its buggy rnm fix later
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing: Easing.InOutCubic
+-                        }
+-                    }
+-                }
++            anchors.topMargin: 230
++            opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+ 
+-                Item {
+-                    height: 20
++            Behavior on opacity {
++                NumberAnimation {
++                    duration: 300
++                    easing.type: Easing.OutBack
+                 }
+             }
++        }
+ 
+-            ColumnLayout {
+-                spacing: 13
+-                Layout.alignment: Qt.AlignRight
+-
+-                Rectangle {
+-                    id: topRightRect
+-
+-                    width: 390
+-                    height: 355
+-                    color: config.subComponents
+-                    radius: root.smallRadius
+-                    opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+-
+-                    RandomQuote {
+-                        maxWidth: topRightRect.width - 40
+-                        color: config.text
+-                    }
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing.type: Easing.OutBack
+-                        }
+-                    }
+-                }
+-
+-                Rectangle {
+-                    id: bottomRightRect
+-
+-                    width: 390
+-                    height: 355
+-                    color: config.subComponents
+-                    bottomRightRadius: mainCard.radius / 1.9
+-                    radius: mainCard.radius / 4
+-                    opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+-
+-                    Image {
+-                        id: dino
+-
+-                        width: 300
+-                        height: 150
+-                        source: "assets/dino.png"
+-                        anchors.centerIn: parent
+-                        fillMode: Image.PreserveAspectCrop
+-                        layer.enabled: true
+-
+-                        layer.effect: ColorOverlay {
+-                            color: config.inverseOnSurface
+-                        }
+-                    }
+-
+-                    Text {
+-                        renderType: Text.NativeRendering
+-                        text: "Unlock for notifications"
+-                        color: config.inverseOnSurface
+-                        font.family: "CaskaydiaCove NF"
+-                        font.pointSize: 12
+-                        anchors.horizontalCenter: parent.horizontalCenter
+-                        anchors.bottom: parent.bottom
+-                        anchors.bottomMargin: 50
+-                    }
+-
+-                    Behavior on opacity {
+-                        NumberAnimation {
+-                            duration: 300
+-                            easing.type: Easing.OutBack
+-                        }
+-                    }
+-                }
+-            }
++        PasswordInput {
++            id: inputRect
++            anchors.horizontalCenter: mainCard.horizontalCenter
++            anchors.top: loginAvatar.bottom
++            anchors.topMargin: 20
++            mainCardComponentsOpacity: root.mainCardComponentsOpacity
++            firstInput: root.firstInput
++            isLoading: root.loading
++            buffer: root.buffer
++            currentUser: userPicker.currentText
++            currentSession: root.sessionIndex
+         }
+ 
+         SessionPicker {
+             id: sessionPickerBtn
+-
+             anchors.top: parent.top
+             anchors.horizontalCenter: parent.horizontalCenter
+             anchors.topMargin: mainCard.height - 100
+@@ -478,9 +264,7 @@
+             selectedIndex: sessionModel.lastIndex
+             opacity: root.firstInput ? 0 : root.mainCardComponentsOpacity
+             visible: root.sessionPickerEnabled
+-            onSelectedIndexChanged: {
+-                root.sessionIndex = sessionPickerBtn.selectedIndex;
+-            }
++            onSelectedIndexChanged: root.sessionIndex = sessionPickerBtn.selectedIndex
+ 
+             Behavior on opacity {
+                 NumberAnimation {

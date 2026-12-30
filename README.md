@@ -61,9 +61,9 @@ The `config/` directory contains the current dashboard override files and a mini
 
 To install on this machine, copy the six PNGs into `~/.local/share/caelestia/dashboard-images/`, then copy the three QML files from `config/quickshell/caelestia/` to the matching paths under `~/.config/quickshell/caelestia/`. Merge `config/caelestia/shell.json`'s `appearance.font` values into the existing `~/.config/caelestia/shell.json` instead of replacing the whole file. Restart with `caelestia shell -r`.
 
-## Login greeter
+## SDDM setup
 
-The login manager is now configured for SDDM with the community Caelestia `locklike` theme package (`caelestia-sddm-locklike-git`). The theme's background uses QML `AnimatedImage`; `assets/greeter/bganimated.gif` is installed at `/usr/share/sddm/themes/caelestia/assets/background` so the GIF loops on the login screen. The theme's sync script copies the desktop wallpaper into that same slot, so reapply the GIF after any later SDDM theme sync.
+The login manager is configured for SDDM with the community Caelestia `locklike` theme package (`caelestia-sddm-locklike-git`). The theme's background uses QML `AnimatedImage`; `assets/greeter/bganimated.gif` is installed at `/usr/share/sddm/themes/caelestia/assets/background` so the GIF loops on the login screen. The theme's sync script copies the desktop wallpaper into that same slot, so reapply the GIF after any later SDDM theme sync.
 
 Saved config copies:
 
@@ -76,6 +76,14 @@ Saved config copies:
 To roll back from a TTY, run `sudo systemctl disable sddm.service` and `sudo systemctl enable greetd.service`, then reboot. The SDDM theme itself is from [Caelestia SDDM](https://github.com/ItsABigIgloo/caelestia-sddm); its AUR build is a third-party package.
 
 
-Password screen background blur
+## Login greeter
 
-The SDDM theme's full-screen wallpaper blur is reduced to `0.15` while password entry is active, so the background remains visible. The packaged theme file is `/usr/share/sddm/themes/caelestia/Main.qml`; the local modified copy is `config/sddm/Main.qml`, and `config/sddm/reduce-password-background-blur.patch` records the one-line change. The original file is backed up under `snapshots/pre-password-blur-20261230/`. Reinstall the local copy after a theme package update if the change is overwritten.
+The SDDM greeter uses the Caelestia locklike theme with the animated GIF in `assets/greeter/bganimated.gif`. Its wallpaper blur while password entry is active is reduced to `0.15`. The login layout is simplified to show the clock, profile picture, and password field; the welcome splash, date, system info, power buttons, quote, and side panels are removed.
+
+- Installable theme QML: `config/sddm/Main.qml`
+- Theme settings: `config/sddm/theme.conf` and `config/caelestia/templates/sddm-theme.conf`
+- Blur patch: `config/sddm/reduce-password-background-blur.patch`
+- Minimal layout patch: `config/sddm/minimal-login-layout.patch`
+- The previous working greeter is backed up under `snapshots/pre-minimal-greeter-20261230/`.
+
+Preview with `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/caelestia`. Theme package updates can overwrite the QML edits; reinstall the local copy afterward. Running the Caelestia theme sync script also replaces the animated background with the desktop wallpaper, so reapply the GIF after syncing.
