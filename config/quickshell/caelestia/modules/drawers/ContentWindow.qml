@@ -13,6 +13,7 @@ import qs.components
 import qs.components.containers
 import qs.services
 import qs.modules.bar
+import qs.utils
 
 StyledWindow {
     id: root
@@ -247,6 +248,23 @@ StyledWindow {
                 Anim {}
             }
         }
+    }
+
+    Image {
+        id: edgeArtwork
+
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.rightMargin: root.borderLayoutThickness + Tokens.padding.large - width * 0.16
+        anchors.bottomMargin: root.borderLayoutThickness + Tokens.padding.large - height * 0.2
+        width: Math.min(460, parent.width * 0.29)
+        height: width * 0.5
+        source: `file://${Paths.data}/ui/edge-artwork.png`
+        fillMode: Image.PreserveAspectFit
+        smooth: true
+        asynchronous: true
+        opacity: 0.94
+        visible: !root.hasFullscreen
     }
 
     Interactions {

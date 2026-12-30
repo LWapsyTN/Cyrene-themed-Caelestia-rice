@@ -1,0 +1,173 @@
+{
+  "appearance": {
+    "font": {
+      "body": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "clock": "Cormorant Garamond",
+      "headline": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "label": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "scale": 1.1,
+      "title": {
+        "family": "Cormorant Garamond",
+        "large": {
+          "weight": 700
+        },
+        "medium": {
+          "weight": 700
+        },
+        "small": {
+          "weight": 700
+        }
+      },
+      "workspaces": "Cormorant Garamond"
+    },
+    "transparency": {
+      "enabled": false
+    }
+  },
+  "bar": {
+    "clock": {
+      "background": false,
+      "showDate": false,
+      "showIcon": true,
+      "showSeconds": false
+    },
+    "statusIcons": [
+      {
+        "enabled": true,
+        "id": "lockStatus"
+      },
+      {
+        "enabled": false,
+        "id": "audio"
+      },
+      {
+        "enabled": false,
+        "id": "microphone"
+      },
+      {
+        "enabled": false,
+        "id": "kbLayout"
+      },
+      {
+        "enabled": true,
+        "id": "network"
+      },
+      {
+        "enabled": true,
+        "id": "bluetooth"
+      },
+      {
+        "enabled": true,
+        "id": "battery"
+      }
+    ],
+    "tray": {
+      "background": false,
+      "compact": true,
+      "recolour": false
+    }
+  },
+  "general": {
+    "apps": {
+      "explorer": [
+        "dolphin"
+      ],
+      "terminal": [
+        "kitty"
+      ]
+    }
+  },
+  "launcher": {
+    "actionPrefix": ">",
+    "showOnHover": false
+  },
+  "nexus": {
+    "networkRescanInterval": 5000
+  },
+  "services": {
+    "maxVolume": 1,
+    "smartScheme": false
+  },
+  "sidebar": {
+    "enabled": true
+  },
+  "utilities": {
+    "quickToggles": [
+      {
+        "enabled": true,
+        "id": "wifi"
+      },
+      {
+        "enabled": true,
+        "id": "bluetooth"
+      },
+      {
+        "enabled": true,
+        "id": "mic"
+      },
+      {
+        "enabled": true,
+        "id": "settings"
+      },
+      {
+        "enabled": true,
+        "id": "gameMode"
+      },
+      {
+        "enabled": true,
+        "id": "dnd"
+      },
+      {
+        "enabled": true,
+        "id": "vpn"
+      }
+    ],
+    "vpn": {
+      "enabled": true,
+      "provider": [
+        {
+          "connectCmd": [],
+          "disconnectCmd": [],
+          "displayName": "Cloudfalre WARP",
+          "id": "vpn-mwxd79mq-74v8j",
+          "interface": "CloudflareWARP",
+          "name": "warp"
+        }
+      ],
+      "selectedProvider": "vpn-mwxd79mq-74v8j"
+    }
+  }
+}

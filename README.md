@@ -121,3 +121,20 @@ The OSD slider card now has its own deep-plum surface so pink slider fills and l
 
 
 The system-tray expand chevron uses plum `#301F2C` for contrast on the rose bar. Its original QML is saved under `snapshots/pre-dark-tray-chevron-20261230/`.
+
+
+## Screen-edge artwork
+
+The newest top-level Downloads image is installed as a permanent lower-right Caelestia decoration. It is anchored inside the screen edge, hidden during fullscreen, and stored at `~/.local/share/caelestia/ui/edge-artwork.png`; the project asset is `assets/ui/edge-artwork.png`. The original drawer QML is saved under `snapshots/pre-edge-art-overlay-20261230/`.
+
+
+The screen-edge artwork is offset past the lower-right edge so the screen clips part of its transparent canvas. The positioning change is backed up under `snapshots/pre-edge-art-offset-20261230/`.
+
+
+The corner artwork uses smooth filtering; mipmapping was removed because it made the downscaled image too soft.
+
+
+The corner artwork is rendered up to 460 px wide to retain detail at desktop scale, with smooth filtering and no mipmaps. The former 360 px size is saved under `snapshots/pre-edge-art-larger-render-20261230/`.
+
+
+The current lower-right artwork version and palette are snapshotted in `snapshots/current-edge-art-20261230/`.
