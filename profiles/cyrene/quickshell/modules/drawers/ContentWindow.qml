@@ -263,8 +263,12 @@ StyledWindow {
         fillMode: Image.PreserveAspectFit
         smooth: true
         asynchronous: true
-        opacity: 0.94
+        opacity: Hypr.activeToplevel ? 0.16 : 0.94
         visible: !root.hasFullscreen
+
+        Behavior on opacity {
+            Anim {}
+        }
     }
 
     Interactions {

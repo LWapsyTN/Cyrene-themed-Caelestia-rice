@@ -32,6 +32,7 @@ HOME = Path.home()
 CONFIG_HOME = xdg_path("XDG_CONFIG_HOME", HOME / ".config")
 DATA_HOME = xdg_path("XDG_DATA_HOME", HOME / ".local/share")
 STATE_HOME = xdg_path("XDG_STATE_HOME", HOME / ".local/state")
+CACHE_HOME = xdg_path("XDG_CACHE_HOME", HOME / ".cache")
 QUICKSHELL_ROOT = CONFIG_HOME / "quickshell/caelestia"
 CAELESTIA_CONFIG = CONFIG_HOME / "caelestia"
 CAELESTIA_DATA = DATA_HOME / "caelestia"
@@ -43,6 +44,7 @@ CURRENT_FILE = CAELESTIA_STATE / "theme-switcher/current.json"
 LOCK_FILE = CAELESTIA_STATE / "theme-switcher/lock"
 SHELL_JSON = CAELESTIA_CONFIG / "shell.json"
 SCHEME_JSON = CAELESTIA_STATE / "scheme.json"
+MULTIMEDIA_IMAGE_CACHE = CACHE_HOME / "caelestia/multimedia/image"
 
 MANAGED_TARGETS: dict[str, Path] = {
     "components": QUICKSHELL_ROOT / "components",
@@ -118,11 +120,11 @@ def copy_path(source: Path, destination: Path) -> None:
         shutil.copy2(source, destination)
 
 
-def stage_copy(source: Path, destination: Path) -> None:
+def stage_copy(source: Path, destination: Path, *, ignore: Any = None) -> None:
     if not source.is_dir():
         raise SwitcherError(f"Profile directory is missing: {source}")
     temporary = destination.with_name(f".{destination.name}.stage-{uuid.uuid4().hex[:8]}")
-    shutil.copytree(source, temporary, symlinks=True)
+    shutil.copytree(source, temporary, symlinks=True, ignore=ignore)
     remove_path(destination)
     os.replace(temporary, destination)
 
@@ -264,23 +266,46 @@ def install_profile_data(name: str) -> None:
 
 
 def reload_shell() -> bool:
+    stream = None
     try:
         CAELESTIA_STATE.mkdir(parents=True, exist_ok=True)
         log = SWITCHER_DATA / "reload.log"
         SWITCHER_DATA.mkdir(parents=True, exist_ok=True)
         stream = log.open("ab")
+        if MULTIMEDIA_IMAGE_CACHE.is_symlink():
+            stream.write(f"Refusing to clear symlinked image cache: {MULTIMEDIA_IMAGE_CACHE}\n".encode())
+            return False
+        if MULTIMEDIA_IMAGE_CACHE.is_dir():
+            for cached_item in MULTIMEDIA_IMAGE_CACHE.iterdir():
+                remove_path(cached_item)
+        try:
+            subprocess.run(
+                ["caelestia", "shell", "-k"],
+                stdin=subprocess.DEVNULL,
+                stdout=stream,
+                stderr=subprocess.STDOUT,
+                timeout=20,
+                check=False,
+            )
+        except FileNotFoundError:
+            stream.write(b"Could not find `caelestia` to stop the current shell.\n")
+        except subprocess.TimeoutExpired:
+            stream.write(b"Timed out while stopping the current Caelestia shell.\n")
+            return False
         subprocess.Popen(
-            ["caelestia", "shell", "-r"],
+            ["qs", "-c", "caelestia", "-n", "-d"],
             stdin=subprocess.DEVNULL,
             stdout=stream,
             stderr=subprocess.STDOUT,
             start_new_session=True,
             close_fds=True,
         )
-        stream.close()
         return True
     except (OSError, FileNotFoundError):
         return False
+    finally:
+        if stream is not None:
+            stream.close()
 
 
 def apply_profile(name: str, *, reload: bool = True) -> tuple[str, Path | None]:
@@ -348,23 +373,30 @@ def detect_initial_profile() -> str:
     return "stock"
 
 
-def copy_profiles_from_source(source: Path) -> None:
+def copy_profiles_from_source(source: Path) -> Path | None:
     source_profiles = source / "profiles"
     if not source_profiles.is_dir():
         raise SwitcherError(f"Theme profiles are missing from {source}")
     PROFILES_DIR.mkdir(parents=True, exist_ok=True)
+    update_backup: Path | None = None
     for name in PROFILE_NAMES:
         src = source_profiles / name
         dst = PROFILES_DIR / name
         if not src.is_dir():
             raise SwitcherError(f"Missing profile directory: {src}")
-        if not dst.exists():
-            shutil.copytree(src, dst, symlinks=True)
+        if dst.exists() or dst.is_symlink():
+            if update_backup is None:
+                stamp = datetime.now().strftime("%Y%m%d-%H%M%S-%f")
+                update_backup = BACKUPS_DIR / f"{stamp}-before-profile-update"
+                update_backup.mkdir(parents=True, exist_ok=False)
+            copy_path(dst, update_backup / "profiles" / name)
+        stage_copy(src, dst, ignore=shutil.ignore_patterns("*.bak-*"))
+    return update_backup
 
 
 def install_app(source: Path) -> str:
     source = source.resolve()
-    copy_profiles_from_source(source)
+    profile_backup = copy_profiles_from_source(source)
     binary_dir = HOME / ".local/bin"
     applications_dir = DATA_HOME / "applications"
     binary_dir.mkdir(parents=True, exist_ok=True)
@@ -402,7 +434,8 @@ def install_app(source: Path) -> str:
     else:
         state_note = f"Current profile: {PROFILE_TITLES[current_profile() or 'cyrene']}"
 
-    return f"Installed CLI at {installed_script} and GUI app at {desktop}. {state_note}."
+    update_note = f" Previous installed profiles backed up at {profile_backup}." if profile_backup else ""
+    return f"Installed CLI at {installed_script} and GUI app at {desktop}. {state_note}.{update_note}"
 
 
 def cli_status() -> int:

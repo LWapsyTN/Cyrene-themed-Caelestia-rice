@@ -145,3 +145,13 @@ The current lower-right artwork version and palette are snapshotted in `snapshot
 ## Theme switcher app and CLI
 
 Install the local switcher with `tools/theme-switcher/install.sh`. It installs a desktop app named **Caelestia Theme Switcher** and the `caelestia-theme` CLI. The profiles are **Cyrene rice** and **Stock Caelestia**. Use `caelestia-theme status`, `caelestia-theme switch stock`, or `caelestia-theme switch cyrene`. Each switch backs up the active user QML, shell settings, and palette before applying a profile and reloading Quickshell. The switcher manages the desktop shell; the SDDM login greeter is left as-is.
+
+## Current wallpaper
+
+`assets/wallpapers/current-wallpaper.png` is a copy of the wallpaper active in Caelestia when this project was updated (Wallhaven image ID `3qqzxy`, 3840×2400). The original file in `~/Pictures/Wallpapers` is left untouched.
+
+## Keeping wallpaper rendering crisp after theme changes
+
+Theme switches clear the contents of `~/.cache/caelestia/multimedia/image/`, stop the existing shell, then start the Caelestia Quickshell config with `qs -c caelestia -n -d`. Reinstalling the switcher from the project also refreshes its installed profile copies and backs up the previous copies first.
+
+The lower-right edge artwork fades to 16% opacity while a Hyprland app window is focused, then returns to 94% opacity on the empty desktop.
