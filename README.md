@@ -1,0 +1,62 @@
+# Caelestia rice project
+
+Notes for continuing the Caelestia desktop customization from this conversation.
+
+## Current dashboard styling
+
+The editable local override is `~/.config/quickshell/caelestia` (the packaged config in `/etc/xdg/quickshell/caelestia` is read-only).
+
+- `modules/dashboard/Content.qml`
+- Dashboard tile holder fill: `#301F2C` (deep plum).
+- Tile holder's own outline: `#301F2C` (blends into the fill).
+- Outer frame around the dashboard content and tabs: `#D6AFC4` (soft rose pink).
+  - Border width uses `Config.border.thickness`.
+- Reload the shell from the desktop with `caelestia shell -r`.
+- A prior direct `border` assignment on `ClipRect` prevented the shell from loading. The current config uses transparent `Rectangle` overlays for the outlines.
+
+Backups currently present beside `Content.qml`:
+
+- `Content.qml.bak-20261229-tile-holder-colors`
+- `Content.qml.bak-20261229-before-outer-border`
+- `Content.qml.bak-20261229-before-frame-color`
+
+## Dashboard image setup
+
+Images copied from top-level `~/Downloads` only, to avoid inspecting any Downloads subfolders:
+
+`~/.local/share/caelestia/dashboard-images/image-{2..7}.png`
+
+Mapping in `modules/dashboard/Dash.qml`:
+
+- `image-2.png`: Media
+- `image-3.png`: Calendar
+- `image-4.png`: Resources
+- `image-5.png`: User
+- `image-6.png`: Weather
+- `image-7.png`: Date/time
+
+Images are zoomed to crop out black edges. The image opacity is set to 65% in `components/StyledRect.qml`; Media and Calendar have extra zoom.
+
+## Typography
+
+The conversation tried Cormorant Garamond for the system display font after considering fonts that evoke Cyrene from Honkai: Star Rail. The user wanted a heavier and larger appearance. Confirm the active font settings from the current Caelestia/system config before making further changes.
+
+## Conversation scope
+
+This project covers the user's Caelestia rice: system typography, dashboard imagery, and dashboard holder styling. Continue making changes in the local override, preserve backups before visual edits, and do not inspect Downloads subfolders unless the user explicitly changes that constraint.
+
+## Saved dashboard customization snapshot
+
+On 2026-12-29, the customized dashboard QML was copied to `snapshots/dashboard-custom-20261229/` before reverting the active override. The snapshot contains `components/StyledRect.qml`, `modules/dashboard/Content.qml`, and `modules/dashboard/Dash.qml`. To restore the saved dashboard look later, copy those files back to the same relative paths under `~/.config/quickshell/caelestia/`.
+
+The active copies of those three files were restored from `/etc/xdg/quickshell/caelestia` and verified to match the packaged versions. The old image assets and dated `.bak` files remain on disk but are not referenced by the restored dashboard config.
+
+## Muted Cyrene pink palette
+
+Applied on 2026-12-30 in `modules/dashboard/Content.qml`: outer frame `#D6AFC4`, tile holder fill and inner outline `#301F2C`. The pink/mauve direction follows the Cyrene palette listing at [Fandom Colors](https://fandomcolors.com/honkai-star-rail-cyrene-color-codes/); the deep plum comes from COLOR JOURNEY's [Petal Hush palette](https://colorjourney.studio/en/palettes/petal-hush/). The pre-change files are saved under `snapshots/dashboard-before-muted-cyrene-palette-20261230/`.
+
+## Git repository layout
+
+The `config/` directory contains the current dashboard override files and a minimal font settings snippet. The dashboard image assets live in `assets/dashboard-images/`; the repository copy uses `Paths.data` so it does not hard-code this machine's home directory. The image files were selected from the top level of Downloads only.
+
+To install on this machine, copy the six PNGs into `~/.local/share/caelestia/dashboard-images/`, then copy the three QML files from `config/quickshell/caelestia/` to the matching paths under `~/.config/quickshell/caelestia/`. Merge `config/caelestia/shell.json`'s `appearance.font` values into the existing `~/.config/caelestia/shell.json` instead of replacing the whole file. Restart with `caelestia shell -r`.
