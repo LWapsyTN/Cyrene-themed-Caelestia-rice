@@ -38,6 +38,8 @@ StyledWindow {
     }
 
     property real fsTransitionProg: hasFullscreen ? 1 : 0
+    readonly property real edgeArtworkOpacity: 0.94
+    readonly property real edgeArtworkFocusedOpacity: 0.16
     readonly property real sdfBorderOffset: 2 * fsTransitionProg // SDFs joins are not exact, so offset by 2px to ensure nothing shows
     readonly property real borderThickness: contentItem.Config.border.thickness * (1 - fsTransitionProg)
     readonly property real borderRounding: (RuntimeState.gameMode && GlobalConfig.utilities.gameMode.options["decoration:rounding"] === 0 ? 0 : contentItem.Config.border.rounding) * (1 - fsTransitionProg)
@@ -263,7 +265,7 @@ StyledWindow {
         fillMode: Image.PreserveAspectFit
         smooth: true
         asynchronous: true
-        opacity: Hypr.activeToplevel ? 0.16 : 0.94
+        opacity: Hypr.activeToplevel ? root.edgeArtworkFocusedOpacity : root.edgeArtworkOpacity
         visible: !root.hasFullscreen
 
         Behavior on opacity {
