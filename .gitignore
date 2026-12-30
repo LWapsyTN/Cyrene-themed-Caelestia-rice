@@ -1,6 +1,4 @@
 .DS_Store
 *.log
 .cache/
-# Machine-specific generated SDDM state / prior desktop wallpaper
-snapshots/pre-gif-login-background-20261230/theme.conf
-snapshots/pre-gif-login-background-20261230/assets/background
+snapshots/
