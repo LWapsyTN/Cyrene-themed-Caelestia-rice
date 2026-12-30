@@ -112,3 +112,12 @@ The bar power icon uses deep berry `#632461` against the rose edge for contrast.
 ## Potential final shell snapshot
 
 A full restore point of the current plum-and-rose desktop styling is saved under `snapshots/potential-final-before-more-panels-20261230/`. It captures the current dashboard, shell edge, app drawer, notification accent, bar accents, and active Caelestia palette/settings before styling additional panels.
+
+
+The notification center separates app groups with a thin outline-variant border over the plum surface. The live override is `config/quickshell/caelestia/modules/sidebar/NotifGroup.qml`; the pre-outline version is in `snapshots/pre-notification-card-outline-20261230/`.
+
+
+The OSD slider card now has its own deep-plum surface so pink slider fills and labels read clearly against the screen edge. Its override is `config/quickshell/caelestia/modules/osd/Content.qml`; the original is in `snapshots/pre-plum-osd-surface-20261230/`.
+
+
+The system-tray expand chevron uses plum `#301F2C` for contrast on the rose bar. Its original QML is saved under `snapshots/pre-dark-tray-chevron-20261230/`.

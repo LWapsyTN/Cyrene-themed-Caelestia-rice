@@ -1,6 +1,17 @@
 --- a/modules/sidebar/NotifGroup.qml
 +++ b/modules/sidebar/NotifGroup.qml
-@@ -102,7 +102,7 @@
+@@ -58,7 +58,9 @@
+ 
+     clip: true
+     radius: Tokens.rounding.large
+-    color: Colours.layer(Colours.palette.m3surfaceContainer, 2)
++    color: Colours.palette.m3surfaceContainer
++    border.width: 1
++    border.color: Colours.palette.m3outlineVariant
+ 
+     Behavior on implicitHeight {
+         Anim {}
+@@ -102,7 +104,7 @@
                  ColouredIcon {
                      implicitSize: Math.round(TokenConfig.sizes.notifs.image * 0.6)
                      source: Quickshell.iconPath(root.appIcon)
@@ -9,7 +20,7 @@
                      layer.enabled: root.appIcon.endsWith("symbolic")
                  }
              }
-@@ -112,14 +112,14 @@
+@@ -112,14 +114,14 @@
  
                  MaterialIcon {
                      text: Icons.getNotifIcon(root.activeNotifs[0]?.summary, root.urgency)
@@ -26,7 +37,7 @@
                  radius: Tokens.rounding.full
  
                  Loader {
-@@ -140,14 +140,14 @@
+@@ -140,14 +142,14 @@
                      implicitWidth: Tokens.sizes.notifs.badge
                      implicitHeight: Tokens.sizes.notifs.badge
  

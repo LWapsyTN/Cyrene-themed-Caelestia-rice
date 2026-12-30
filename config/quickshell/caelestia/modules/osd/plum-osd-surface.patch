@@ -1,0 +1,16 @@
+--- a/modules/osd/Content.qml
++++ b/modules/osd/Content.qml
+@@ -20,6 +20,13 @@
+     required property real sourceVolume
+     required property bool sourceMuted
+     required property real brightness
++
++    Rectangle {
++        anchors.fill: parent
++        z: -1
++        radius: Tokens.rounding.large
++        color: Colours.palette.m3surfaceContainerLow
++    }
+ 
+     implicitWidth: layout.implicitWidth + Tokens.padding.large + layout.anchors.horizontalCenterOffset * 2
+     implicitHeight: layout.implicitHeight + Tokens.padding.large * 2
