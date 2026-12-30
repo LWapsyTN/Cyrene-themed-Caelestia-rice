@@ -4,6 +4,7 @@ import qs.components
 import qs.components.filedialog
 import qs.services
 import qs.modules.dashboard.dash
+import qs.utils
 
 GridLayout {
     id: root
@@ -21,7 +22,7 @@ GridLayout {
         Layout.fillHeight: true
 
         radius: Tokens.rounding.extraLarge
-        backgroundImage: "file:///home/lwapsy/.local/share/caelestia/dashboard-images/image-5.png"
+        backgroundImage: `file://${Paths.data}/dashboard-images/image-5.png`
 
         User {
             id: user
@@ -38,7 +39,7 @@ GridLayout {
         Layout.preferredHeight: weather.implicitHeight
 
         radius: Tokens.rounding.extraLarge * 1.5
-        backgroundImage: "file:///home/lwapsy/.local/share/caelestia/dashboard-images/image-6.png"
+        backgroundImage: `file://${Paths.data}/dashboard-images/image-6.png`
 
         SmallWeather {
             id: weather
@@ -51,7 +52,7 @@ GridLayout {
         Layout.fillHeight: true
 
         radius: Tokens.rounding.large
-        backgroundImage: "file:///home/lwapsy/.local/share/caelestia/dashboard-images/image-7.png"
+        backgroundImage: `file://${Paths.data}/dashboard-images/image-7.png`
 
         DateTime {
             id: dateTime
@@ -66,7 +67,7 @@ GridLayout {
         Layout.preferredHeight: calendar.implicitHeight
 
         radius: Tokens.rounding.extraLarge
-        backgroundImage: "file:///home/lwapsy/.local/share/caelestia/dashboard-images/image-3.png"
+        backgroundImage: `file://${Paths.data}/dashboard-images/image-3.png`
         backgroundImageZoom: 1.65
 
         Calendar {
@@ -83,7 +84,7 @@ GridLayout {
         Layout.fillHeight: true
 
         radius: Tokens.rounding.large
-        backgroundImage: "file:///home/lwapsy/.local/share/caelestia/dashboard-images/image-4.png"
+        backgroundImage: `file://${Paths.data}/dashboard-images/image-4.png`
 
         Resources {
             id: resources
@@ -98,7 +99,7 @@ GridLayout {
         Layout.fillHeight: true
 
         radius: Tokens.rounding.extraLarge * 2
-        backgroundImage: "file:///home/lwapsy/.local/share/caelestia/dashboard-images/image-2.png"
+        backgroundImage: `file://${Paths.data}/dashboard-images/image-2.png`
         backgroundImageZoom: 1.5
 
         Media {

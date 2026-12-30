@@ -1,5 +1,5 @@
---- /home/lwapsy/Projects/caelestia-rice/snapshots/pre-minimal-greeter-20261230/Main.qml	2026-12-30 15:05:22.210682281 +0100
-+++ /home/lwapsy/Projects/caelestia-rice/config/sddm/Main.qml	2026-12-30 15:05:22.228142591 +0100
+--- a/Main.qml
++++ b/Main.qml
 @@ -185,8 +185,6 @@
          id: mainCard
  
