@@ -289,9 +289,8 @@ This is an unofficial fan-made customization project and is not affiliated with 
 
 ---
 
-\<p align="center">
-&#x20; \<strong>Made with care, a little bit of pink, and probably too much time spent customizing a desktop.\</strong>
-&#x20; \<br/>
-&#x20; \<sub>Cyrene-themed Caelestia Shell · LWapsyTN\</sub>
-\</p>
+<p align="center">
+&#x20; <br/>
+&#x20; <sub>Cyrene-themed Caelestia Shell · LWapsyTN</sub>
+</p>
  [`ASSET-CREDITS.md`](ASSET-CREDITS.md) are separate from the code license. They remain the property of their respective rights holders and are included as non-commercial fan customization assets; this repository does not grant a general license to reuse them. See the [Honkai: Star Rail Fan Creations Guide](https://hsr.hoyoverse.com/en-us/news/125457) for its current conditions. This project is unofficial and is not endorsed by HoYoverse. The theme switcher does not install the SDDM artwork.
